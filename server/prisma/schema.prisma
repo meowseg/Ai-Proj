@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  clerkId       String    @unique
+  email         String    @unique
+  name          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  roadmaps      Roadmap[]
+  interviews    Interview[]
+  notes         Note[]
+  progress      Progress?
+  achievements  Achievement[]
+}
+
+model Roadmap {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  goal        String
+  phases      Json     // Store phases as dynamic JSON
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Interview {
+  id          String   @id @default(uuid())
+  type        String   // e.g. "SDE", "HR"
+  score       Int
+  feedback    Json
+  transcript  Json?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Note {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  summary     String?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Progress {
+  id             String @id @default(uuid())
+  userId         String @unique
+  user           User   @relation(fields: [userId], references: [id])
+  topicsFinished Int    @default(0)
+  streakDays     Int    @default(0)
+  lastActive     DateTime @default(now())
+}
+
+model Achievement {
+  id        String   @id @default(uuid())
+  name      String
+  badgeUrl  String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
